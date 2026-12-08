@@ -49,7 +49,8 @@ music <- read.csv("https://ajohns24.github.io/data/billboard.csv")
 music %>% 
   count(performer) %>% 
   filter(n >= 25) %>% 
-  select(performer) 
+  select(performer) %>% 
+  head()
 
 # Pick just one of these artists to study
 my_artist <- music %>% 
@@ -118,7 +119,7 @@ my_artist <- my_artist |>
 # scale = TRUE, center = TRUE first standardizes the features
 pca_results <- prcomp(my_artist, scale = TRUE, center = TRUE)
 
-#CHeckign out the PCs
+#Checking out the PCs
 # Get the loadings which define the PCs
 pca_results |> 
   pluck("rotation")
@@ -129,8 +130,9 @@ melt(pca_results$rotation[, 1:2]) |>
   ggplot(aes(x = Var1, y = value, fill = Var1)) +
     geom_bar(stat = "identity") +
     facet_wrap(~ Var2) + 
+    theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
   scale_fill_manual(values = rainbow(15)) + 
-    labs(y = "loadings", x = "original features", fill = "original features")
+    labs(y = "Loadings", x = "Original features", fill = "original features")
 
 # Loadings plot for first 2 PCs
 library(factoextra)
@@ -145,23 +147,14 @@ library(tidymodels)
 pca_results |> 
   tidy(matrix = "eigenvalues")
 
-# Graphical summary 1: SCREE PLOT
-# Plot % of variance explained by each PC
-pca_results |> 
-  tidy(matrix = "eigenvalues") |> 
-  ggplot(aes(y = percent, x = PC)) + 
-    geom_point(size = 2) + 
-    geom_line() + 
-    labs(y = "% of variance explained")
-
-# Graphical summary 2: Plot cumulative % of variance explained by each PC
+# Graphical summary: Plot cumulative % of variance explained by each PC
 pca_results |> 
   tidy(matrix = "eigenvalues") |> 
   rbind(0) |> 
   ggplot(aes(y = cumulative, x = PC)) + 
     geom_point(size = 2) + 
     geom_line() + 
-    labs(y = "CUMULATIVE % of variance explained")
+    labs(y = "Cumulative % of variance explained")
 ```
 
 ```{r}
