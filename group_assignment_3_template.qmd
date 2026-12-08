@@ -17,6 +17,8 @@ format:
 <!-- - Do not modify the structure of this template! -->
 
 
+
+
 ```{r setup}
 #| include: false
 knitr::opts_chunk$set(
@@ -33,12 +35,30 @@ knitr::opts_chunk$set(
 palette(palette.colors(palette = "Okabe-Ito"))
 scale_colour_discrete <- function(...) scale_colour_manual(values = palette())
 scale_fill_discrete <- function(...) scale_fill_manual(values = palette())
+library(tidyverse)
 theme_set(theme_bw())
 ```
 
 \
 \
 
+```{r}
+music <- read.csv("https://ajohns24.github.io/data/billboard.csv")
+
+# Check out artists with at least 25 songs
+music %>% 
+  count(performer) %>% 
+  filter(n >= 25) %>% 
+  select(performer) 
+
+# Pick just one of these artists to study
+my_artist <- music %>% 
+  filter(performer == "Drake") %>% 
+  select(-performer) %>% 
+  group_by(song) %>%       # The last rows deal w songs that appear more than once
+  slice_sample(n = 1) %>% 
+  ungroup()
+```
 
 
 
@@ -88,6 +108,70 @@ theme_set(theme_bw())
 # 4. Dimension reduction analysis -- code
 
 
+
+```{r}
+#| fig-width: 10
+#| fig-height: 10
+my_artist <- my_artist |> 
+  column_to_rownames("song")
+
+# scale = TRUE, center = TRUE first standardizes the features
+pca_results <- prcomp(my_artist, scale = TRUE, center = TRUE)
+
+#CHeckign out the PCs
+# Get the loadings which define the PCs
+pca_results |> 
+  pluck("rotation")
+
+# Plot loadings for first "k" PCs (you pick k)
+library(reshape2)
+melt(pca_results$rotation[, 1:2]) |> 
+  ggplot(aes(x = Var1, y = value, fill = Var1)) +
+    geom_bar(stat = "identity") +
+    facet_wrap(~ Var2) + 
+  scale_fill_manual(values = rainbow(15)) + 
+    labs(y = "loadings", x = "original features", fill = "original features")
+
+# Loadings plot for first 2 PCs
+library(factoextra)
+fviz_pca_var(pca_results, repel = TRUE)
+```
+
+```{r}
+# Load package for tidy table
+library(tidymodels)
+
+# Numerical summaries: Measure information captured by each PC
+pca_results |> 
+  tidy(matrix = "eigenvalues")
+
+# Graphical summary 1: SCREE PLOT
+# Plot % of variance explained by each PC
+pca_results |> 
+  tidy(matrix = "eigenvalues") |> 
+  ggplot(aes(y = percent, x = PC)) + 
+    geom_point(size = 2) + 
+    geom_line() + 
+    labs(y = "% of variance explained")
+
+# Graphical summary 2: Plot cumulative % of variance explained by each PC
+pca_results |> 
+  tidy(matrix = "eigenvalues") |> 
+  rbind(0) |> 
+  ggplot(aes(y = cumulative, x = PC)) + 
+    geom_point(size = 2) + 
+    geom_line() + 
+    labs(y = "CUMULATIVE % of variance explained")
+```
+
+```{r}
+#| fig-width: 10
+#| fig-height: 10
+
+# Graphical summary: Score plot
+# Plot PC1 scores (x-axis) vs PC2 scores (y-axis) of all data points
+fviz_pca_ind(pca_results, repel = TRUE)
+```
 
 
 
