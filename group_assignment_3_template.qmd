@@ -36,6 +36,7 @@ palette(palette.colors(palette = "Okabe-Ito"))
 scale_colour_discrete <- function(...) scale_colour_manual(values = palette())
 scale_fill_discrete <- function(...) scale_fill_manual(values = palette())
 library(tidyverse)
+library(factoextra)
 theme_set(theme_bw())
 ```
 
@@ -80,6 +81,44 @@ my_artist <- music %>%
 
 
 # 2. Clustering analysis -- code
+
+
+```{r}
+# Preparing and scaling the data
+artist_scaled <- my_artist %>%
+  column_to_rownames("song") %>%
+  mutate(across(everything(), as.numeric)) %>%
+  scale()
+
+# Calculate the average silhouette for a range of K values
+set.seed(253)
+fviz_nbclust(artist_scaled, kmeans, method = "silhouette")
+```
+
+
+```{r}
+#| fig-width: 8
+#| fig-height: 10
+
+library(factoextra)
+
+# Compute hierarchical clustering using complete linkage
+artist_cluster_complete <- hclust(dist(artist_scaled), method = "complete")
+
+# Color Clustered Dendrogram
+fviz_dend(artist_cluster_complete, k = 9, cex = 0.5)
+
+# Heat Map
+heatmap(artist_scaled, scale = "none", Colv = NA)
+
+# Dendrogram
+fviz_dend(artist_cluster_complete, cex = 0.5)
+```
+```{r}
+# Calculate the average silhouette for a range of K values
+set.seed(253)
+fviz_nbclust(artist_scaled, kmeans, method = "silhouette")
+```
 
 
 
