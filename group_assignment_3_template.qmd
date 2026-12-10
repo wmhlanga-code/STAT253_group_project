@@ -68,8 +68,9 @@ my_artist <- music %>%
 # 1. Clustering analysis -- discussion
 
 
+The goal of this clustering analysis is to identify distinct musical styles and commercial patterns across Drake’s Billboard-charting discography. Rather than treating his catalogue as one uniform body of work, grouping songs by standardised audio features (such as danceability, energy, valence, tempo, and acousticness) alongside chart performance metrics (such as peak position and weeks on the chart) shows whether his hits naturally fall into separate stylistic lanes—such as upbeat club tracks, moody late-night R&B songs, or lyrical hip-hop records.
 
-
+To find these groupings without forcing them into rigid, equal-sized shapes, we used hierarchical clustering with Euclidean distance and complete linkage. All numeric variables were standardised to have a mean of 0 and a standard deviation of 1 before measuring distances. This ensures that variables with large scales, such as tempo and song length, do not overpower metrics bounded between 0 and 1, such as danceability. Complete linkage was chosen because it merges clusters based on the furthest distance between tracks in each group, creating tight, well-separated clusters and avoiding long, straggling chains of songs. To choose the number of clusters ($K$) objectively, we measured the average silhouette width from $K = 2$ to $10$ (Figure 1) and cut the tree at $K = 9$, where cluster cohesion reaches a local peak before breaking off single-song outliers.
 
 
 
@@ -114,11 +115,6 @@ heatmap(artist_scaled, scale = "none", Colv = NA)
 # Dendrogram
 fviz_dend(artist_cluster_complete, cex = 0.5)
 ```
-```{r}
-# Calculate the average silhouette for a range of K values
-set.seed(253)
-fviz_nbclust(artist_scaled, kmeans, method = "silhouette")
-```
 
 
 
@@ -133,8 +129,11 @@ fviz_nbclust(artist_scaled, kmeans, method = "silhouette")
 
 # 3. Dimension reduction analysis -- discussion
 
+The goal of this Principal Component Analysis (PCA) is to condense the 15 correlated audio and chart performance features in Drake’s Billboard catalogue into a smaller set of uncorrelated dimensions. Because musical attributes overlap, for instance, energetic tracks tend to be louder and less acoustic, PCA uncovers the underlying axes that drive stylistic variety across his songs while removing redundant information.
 
+The goal of this Principal Component Analysis (PCA) is to condense the 15 correlated audio and chart features in Drake’s Billboard catalogue into a smaller set of uncorrelated dimensions, uncovering the key axes driving his stylistic variety while removing redundant information.Examining the loading plots (Figures 4 and 5) shows that the first two components explain 31.5% of total variance. PC1 (17.0%) contrasts rhythmic, commercially popular tracks (danceability, spotify_popularity, billboard_weeks, instrumentalness) against loud, vocal-heavy songs (energy, loudness, speechiness). PC2 (14.5%) separates longer, stripped-back tracks (acousticness, duration_ms) from upbeat, high-energy hits (valence, loudness, energy, billboard_weeks, spotify_popularity). Notably, danceability, spotify_popularity, and billboard_weeks cluster tightly in the bottom-right quadrant, showing that Drake’s longest-charting hits rely on groove rather than aggressive volume or dense verses. The score plot (Figure 6) reflects this split cleanly: crossover hits like God’s Plan and Passionfruit sit on the right, nocturnal R&B cuts like Marvins Room occupy the top-right, and rap anthems like Energy anchor the left.   
 
+From the cumulative variance plot (Figure 7), retaining the first 7 principal components preserves roughly 75% of the original information while halving the feature space. We gain uncorrelated variables and clearer structural insight, while losing ~25% of song-specific detail and direct single-feature interpretability.
 
 
 
