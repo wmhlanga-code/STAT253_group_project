@@ -135,14 +135,15 @@ heatmap(artist_scaled, scale = "none", Colv = NA, main = "Drake Songs Heatmap")
 
 # 3. Dimension reduction analysis -- discussion
 
-The goal of this Principal Component Analysis (PCA) is to condense the 15 correlated audio and chart performance features in Drake’s Billboard catalogue into a smaller set of uncorrelated dimensions. Because musical attributes overlap, for instance, energetic tracks tend to be louder and less acoustic, PCA uncovers the underlying axes that drive stylistic variety across his songs while removing redundant information.
+The goal of the following Principal Component Analysis (PCA) was to condense 15 correlated audio and chart features in Drake’s Billboard catalogue into a smaller set of uncorrelated dimensions, uncovering the key axes driving his stylistic variety while removing redundant information. To explore the significance and correlation of the song features, we looked into loading plots (Figures 4 and 5) which show that the first two principal components explain 31.5% of total variance.
 
-PC 1 from Plot #___ contrasts danceable, popular tracks with high-energy, loud and speech-heavy tracks. This shows that for Drake the most commercially successful songs lean toward danceability rather than straight strict rap production. PC2 is driven by valence, with energy, loudness, tempo, popularity, and Billboard weeks loading in the same negative direction, and by longer, more acoustic tracks at the positive end.Because popularity and track longevity load strongly on both components, commercial success is a major source of variation in the catalogue. (Features like mode, key, liveness, and time signature contribute little, so they add almost no structure to the reduced space.IS IT NECESSARY?)
-Let's notice whether some features are correlated and in which direction by looking at Plot #___ .Energy and loudness sit almost on top of each other, so they are strongly positively correlated. Danceability, Spotify popularity, and Billboard weeks also cluster together, meaning danceable Drake tracks tend to be more popular and chart longer. That cluster points opposite to energy, loudness, and speechiness, suggesting a negative relationship. Acousticness and duration also move together.(SAY SMTH about low % of variance explained)
+PC 1 from *Figure 4* contrasts danceable, popular tracks with high-energy, loud and speech-heavy tracks. This shows that for Drake the most commercially successful songs lean toward danceability rather than  strict classical rap production. PC2 is driven by valence, with energy, loudness, tempo, popularity, and Billboard weeks loading in the same negative direction, and by longer, more acoustic tracks at the positive end.Because popularity and track longevity load strongly on both components, commercial success is a major source of variation in the catalogue. Features like mode, key, liveness, and time signature contribute little, so they add almost no structure to the reduced space. *Figure 5* demonstrates that energy and loudness sit almost on top of each other, so they are strongly positively correlated. Danceability, Spotify popularity, and Billboard weeks also cluster together, meaning danceable Drake songs tend to be more popular and chart in Billboard. That cluster points opposite to energy, loudness, and speechiness, suggesting a negative relationship. Acousticness and duration also move together.(SAY SMTH about low % of variance explained)
 
-The goal of this Principal Component Analysis (PCA) is to condense the 15 correlated audio and chart features in Drake’s Billboard catalogue into a smaller set of uncorrelated dimensions, uncovering the key axes driving his stylistic variety while removing redundant information.Examining the loading plots (Figures 4 and 5) shows that the first two components explain 31.5% of total variance. PC1 (17.0%) contrasts rhythmic, commercially popular tracks **NOT ALLOWED** (danceability, spotify_popularity, billboard_weeks, instrumentalness) against loud, vocal-heavy songs (energy, loudness, speechiness). PC2 (14.5%) separates longer, stripped-back tracks (acousticness, duration_ms) from upbeat, high-energy hits (valence, loudness, energy, billboard_weeks, spotify_popularity). Notably, danceability, spotify_popularity, and billboard_weeks cluster tightly in the bottom-right quadrant, showing that Drake’s longest-charting hits rely on groove rather than aggressive volume or dense verses. The score plot (Figure 6) reflects this split cleanly: crossover hits like God’s Plan and Passionfruit sit on the right, nocturnal R&B cuts like Marvins Room occupy the top-right, and rap anthems like Energy anchor the left.   
+From the cumulative variance (*Figure 6*), retaining the first 7 principal components preserves roughly 75% of the original information while reducing the features by 50%. We gain uncorrelated variables and clearer structural insight, while losing ~25% of song-specific detail and direct single-feature interpretability.
 
-From the cumulative variance plot (Figure 7), retaining the first 7 principal components preserves roughly 75% of the original information while halving the feature space. We gain uncorrelated variables and clearer structural insight, while losing ~25% of song-specific detail and direct single-feature interpretability.
+Notably, danceability, spotify_popularity, and billboard_weeks cluster tightly in the bottom-right quadrant, showing that Drake’s longest-charting hits rely on groove rather than aggressive volume or dense verses. The score plot (*Figure 7*) reflects this split cleanly: crossover hits like **God’s Plan** and **Passionfruit** sit on the right, nocturnal R&B cuts like **Marvins Room** occupy the top-right, and rap anthems like **Energy** anchor the left.   
+
+
 
 
 
@@ -179,14 +180,17 @@ melt(pca_results$rotation[, 1:2]) |>
     facet_wrap(~ Var2) + 
     theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
   scale_fill_manual(values = rainbow(15)) + 
-    labs(y = "Loadings", x = "Original features", fill = "original features")
+    labs(y = "Loadings", x = "Original features", fill = "original features", caption = "Figure 4", title = "Loadings for first 2 PCs") 
 
-# Loadings plot for first 2 PCs
+# Score plot for first 2 PCs
 library(factoextra)
-fviz_pca_var(pca_results, repel = TRUE)
+fviz_pca_var(pca_results, repel = TRUE) +
+  labs(caption = "Figure 5", title = "Loadings plot for the first 2 PCs")
 ```
 
 ```{r}
+#| fig-width: 10
+#| fig-height: 8
 # Load package for tidy table
 library(tidymodels)
 
@@ -201,7 +205,7 @@ pca_results |>
   ggplot(aes(y = cumulative, x = PC)) + 
     geom_point(size = 2) + 
     geom_line() + 
-    labs(y = "Cumulative % of variance explained")
+    labs(y = "Cumulative % of variance explained", x = "Number of PCs", title = "Cumulative % of variance explained by each PC", caption = "Figure 6")
 ```
 
 ```{r}
@@ -210,7 +214,8 @@ pca_results |>
 
 # Graphical summary: Score plot
 # Plot PC1 scores (x-axis) vs PC2 scores (y-axis) of all data points
-fviz_pca_ind(pca_results, repel = TRUE)
+fviz_pca_ind(pca_results, repel = TRUE) +
+  labs(caption = "Figure 7", title = "Score plot fot the first 2 PCs")
 ```
 
 
