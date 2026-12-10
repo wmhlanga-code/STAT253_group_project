@@ -1,8 +1,8 @@
 ---
-title: "Your Title"
+title: "Unsupervised Learning and PCR on Drake’s Billboard Discography"
 subtitle: "STAT 253 Group Assignment 3"
 date: today
-author: "Your Names"
+author: "Wethu Mhlanga, Providence Thusabantu, Shona Jalilova"
 format:
   html:
     toc: true
@@ -68,10 +68,13 @@ my_artist <- music %>%
 # 1. Clustering analysis -- discussion
 
 
-The goal of this clustering analysis is to identify distinct musical styles and commercial patterns across Drake’s Billboard-charting discography. Rather than treating his catalogue as one uniform body of work, grouping songs by standardised audio features (such as danceability, energy, valence, tempo, and acousticness) alongside chart performance metrics (such as peak position and weeks on the chart) shows whether his hits naturally fall into separate stylistic lanes—such as upbeat club tracks, moody late-night R&B songs, or lyrical hip-hop records.
+The goal of this clustering analysis is to uncover whether Drake’s Billboard-charting discography naturally segments into distinct musical styles and commercial profiles. Rather than viewing his catalogue as a single uniform style, grouping tracks by Spotify audio features alongside chart metrics reveals how his musical versatility translates into mainstream popularity or success. This information can be used to determine which stylistic lanes do his hits naturally fall into, such as upbeat club tracks, moody late-night R&B songs, or lyrical hip-hop records.
 
-To find these groupings without forcing them into rigid, equal-sized shapes, we used hierarchical clustering with Euclidean distance and complete linkage. All numeric variables were standardised to have a mean of 0 and a standard deviation of 1 before measuring distances. This ensures that variables with large scales, such as tempo and song length, do not overpower metrics bounded between 0 and 1, such as danceability. Complete linkage was chosen because it merges clusters based on the furthest distance between tracks in each group, creating tight, well-separated clusters and avoiding long, straggling chains of songs. To choose the number of clusters ($K$) objectively, we measured the average silhouette width from $K = 2$ to $10$ (Figure 1) and cut the tree at $K = 9$, where cluster cohesion reaches a local peak before breaking off single-song outliers.
+To identify these groupings without forcing them into rigid, equal-sized shapes, we applied hierarchical clustering using Euclidean distance and complete linkage. Before computing pairwise distances, we filtered the dataset to unique Drake tracks and standardized all numeric variables. This ensures that variables with wide-scale metrics like tempo and duration do not dominate unit-bounded audio features like danceability and valence. Complete linkage was chosen because it merges clusters based on the furthest distance between tracks in each group, creating tight, well-separated clusters and avoiding long, straggling chains of songs. Evaluating average silhouette widths across K = 2 through 10 with a fixed seed for randomness and reproducibility in Figure 1 showed a local peak at K = 9. This provides a cut point that preserves structural nuance before breaking off single-song outliers.
 
+Cutting the hierarchical tree at K = 9 produces the color-coded dendrogram in Figure 2 that reveals a heavily imbalanced taxonomy across Drake’s catalogue. Rather than dividing evenly, his songs consolidate into a few dominant core branches, reflecting his staple or rather dominant commercial formulas, alongside smaller, specialized sub-clusters. Tracks that merge at very low heights on the y-axis share nearly identical audio and chart profiles, whereas higher branch merges highlight sharp stylistic contrasts between his different musical eras and sub-genres. Pairing this row dendrogram with standardized feature values in the heatmap, Figure 3, exposes the exact musical drivers behind these splits. Specifically, his upbeat, dancehall and pop-infused crossover hits form a distinct high-danceability, high-valence block that aligns with his longest-charting, highest-peaking Billboard runs. Conversely, his moody, late-night R&B and introspective tracks cluster through high acousticness and lower energy, showing strong initial debuts but shorter chart longevity.
+
+For music industry analysts, a notable takeaway is that Drake’s commercial dominance is not driven by a single “hit formula,” nor do all of his chart-toppers share the same acoustic profile. Instead, his longevity stems from strategically alternating between high-valence, radio-friendly club records and lower-energy tracks that sustain core fanbase engagement between major crossover cycles.
 
 
 \
@@ -85,6 +88,9 @@ To find these groupings without forcing them into rigid, equal-sized shapes, we 
 
 
 ```{r}
+#| fig-width: 10
+#| fig-height: 8
+
 # Preparing and scaling the data
 artist_scaled <- my_artist %>%
   column_to_rownames("song") %>%
@@ -93,12 +99,13 @@ artist_scaled <- my_artist %>%
 
 # Calculate the average silhouette for a range of K values
 set.seed(253)
-fviz_nbclust(artist_scaled, kmeans, method = "silhouette")
+fviz_nbclust(artist_scaled, kmeans, method = "silhouette") +
+  labs(caption = "Figure 1")
 ```
 
 
 ```{r}
-#| fig-width: 8
+#| fig-width: 10
 #| fig-height: 10
 
 library(factoextra)
@@ -107,13 +114,12 @@ library(factoextra)
 artist_cluster_complete <- hclust(dist(artist_scaled), method = "complete")
 
 # Color Clustered Dendrogram
-fviz_dend(artist_cluster_complete, k = 9, cex = 0.5)
+fviz_dend(artist_cluster_complete, k = 9, cex = 0.5) +
+  labs(caption = "Figure 2")
 
 # Heat Map
-heatmap(artist_scaled, scale = "none", Colv = NA)
-
-# Dendrogram
-fviz_dend(artist_cluster_complete, cex = 0.5)
+heatmap(artist_scaled, scale = "none", Colv = NA, main = "Drake Songs Heatmap") 
+  mtext("Figure 3", side = 1, line = 4, adj = 1, cex = 0.8)
 ```
 
 
@@ -236,7 +242,7 @@ fviz_pca_ind(pca_results, repel = TRUE)
 # 6. AI Disclosures
 
 
-
+No AI was used in the working of this project. All material used was from class notes and group discussions.
 
 
 
